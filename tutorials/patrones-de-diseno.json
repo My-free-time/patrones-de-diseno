@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "slug": "patrones-de-diseno",
+  "title": "Patrones de diseño",
+  "subtitle": "Elige una solución según el cambio que necesita tu código.",
+  "summary": "Pasa de SOLID a decisiones concretas de diseño con ejemplos de pedidos en TypeScript.",
+  "description": "Empieza por reconocer cuándo aporta valor un patrón. Luego practica con Strategy para cambiar la tarifa de un pedido y con Adapter para integrar los datos de un proveedor.",
+  "audience": "Para quienes conocen tipos y funciones de TypeScript y ya practicaron los fundamentos de SOLID y Clean Code.",
+  "topics": ["TypeScript", "Patrones de diseño", "Strategy", "Adapter"],
+  "preview": {
+    "title": "Una tarifa de envío intercambiable",
+    "description": "Compara la selección dentro del cálculo con una política que se pasa al calcular el total.",
+    "code": {
+      "file": "envios.ts",
+      "language": "typescript",
+      "after": "type TarifaEnvio = (subtotal: number) => number;\n\nconst retiro: TarifaEnvio = () => 0;\nconst estandar: TarifaEnvio = () => 500;\n\nfunction totalPedido(subtotal: number, tarifa: TarifaEnvio): number {\n  return subtotal + tarifa(subtotal);\n}\n\nconsole.log(totalPedido(2000, estandar));",
+      "before": "type Envio = \"retiro\" | \"estandar\";\n\nfunction totalPedido(subtotal: number, envio: Envio): number {\n  const costoEnvio = envio === \"retiro\" ? 0 : 500;\n  return subtotal + costoEnvio;\n}\n\nconsole.log(totalPedido(2000, \"estandar\"));",
+      "highlightLines": [1, 6, 7]
+    }
+  },
+  "updatedAt": "2026-12-11T00:00:00.000Z",
+  "prerequisites": [
+    "Completar SOLID y Clean Code.",
+    "Leer funciones, tipos y objetos sencillos de TypeScript."
+  ],
+  "lessons": [
+    {
+      "slug": "cuando-usar-un-patron",
+      "title": "Introducción · Qué son los patrones de diseño",
+      "summary": "Reconoce problemas recurrentes, compara soluciones según el contexto y descubre las tres familias clásicas.",
+      "minutes": 15,
+      "chapter": "Fundamentos y primeros patrones",
+      "sourcePaths": ["clases/01-introduccion/README.md"],
+      "objectives": [
+        "Distinguir un principio de diseño de un patrón.",
+        "Identificar cuándo una función simple es suficiente.",
+        "Reconocer patrones creacionales, estructurales y de comportamiento."
+      ],
+      "steps": [
+        {
+          "id": "una-regla-estable",
+          "title": "Empieza con la regla más sencilla",
+          "body": [
+            "Los patrones de diseño son soluciones reutilizables y probadas para problemas recurrentes. Un principio orienta una decisión. Un patrón propone una forma de organizar el código ante un problema concreto.",
+            "Una técnica rápida para doblar camisetas funciona con prendas de forma parecida. Si cambia la prenda, revisas si la técnica sigue encajando. Haz lo mismo antes de aplicar un patrón: compara las condiciones del ejemplo con las de tu proyecto.",
+            "En el ejemplo hay un descuento fijo del 10 %. Una función expresa la regla y permite verificarla. Si las reglas empiezan a variar por pedido, conviene revisar el diseño."
+          ],
+          "code": {
+            "file": "descuento.ts",
+            "language": "typescript",
+            "after": "function totalConDescuento(subtotal: number): number {\n  return Math.round(subtotal * 0.9);\n}\n\nconsole.log(totalConDescuento(2000));",
+            "highlightLines": [2]
+          },
+          "expected": "Para un subtotal de 2000 centavos, imprime 1800."
+        },
+        {
+          "id": "reconoce-que-varia",
+          "title": "Identifica qué cambia",
+          "body": [
+            "En los envíos cambia el cálculo del costo según la modalidad. Un condicional con dos reglas pequeñas es fácil de entender.",
+            "Si aparecen tarifas con requisitos propios y cada una evoluciona a distinto ritmo, considera aislarlas. Anota primero los resultados que debes preservar.",
+            "Strategy y Observer son patrones de comportamiento. Factory Method y Singleton se ocupan de la creación de objetos. Adapter y Decorator ayudan a componer objetos y resolver problemas de estructura.",
+            "En un equipo, esos nombres acortan la conversación. Cuando propongas un patrón, explica qué cambio facilita, qué resultado se conserva y qué complejidad añade."
+          ],
+          "code": {
+            "file": "envios.ts",
+            "language": "typescript",
+            "after": "type Envio = \"retiro\" | \"estandar\";\n\nfunction totalPedido(subtotal: number, envio: Envio): number {\n  const costoEnvio = envio === \"retiro\" ? 0 : 500;\n  return subtotal + costoEnvio;\n}\n\nconsole.log(totalPedido(2000, \"estandar\"));",
+            "highlightLines": [4, 5]
+          },
+          "expected": "Con envío estándar, 2000 centavos de subtotal se convierten en 2500."
+        }
+      ],
+      "exercise": {
+        "prompt": "Una tienda solo permite retiro gratuito. Escribe dos casos de comprobación y describe un cambio que justificaría separar tarifas.",
+        "hint": "Usa subtotales distintos y pregunta qué parte del cálculo cambiaría con una nueva modalidad.",
+        "solution": "Con retiro, los subtotales 2000 y 3200 deben conservarse. Si agregas un envío exprés con reglas de peso que evolucionan aparte, puedes aislar la política de envío del cálculo del total."
+      },
+      "questions": [
+        {
+          "id": "regla-fija",
+          "question": "¿Qué justifica conservar una función sencilla para el descuento fijo?",
+          "options": [
+            "La regla es estable y se puede comprobar directamente.",
+            "Cada cálculo de dinero exige un patrón."
+          ],
+          "correctIndex": 0,
+          "explanation": "La función expresa toda la regla y permite cubrirla con casos pequeños."
+        },
+        {
+          "id": "antes-del-cambio",
+          "question": "¿Qué conviene registrar antes de reorganizar el cálculo?",
+          "options": [
+            "Los nombres de todos los patrones.",
+            "Las entradas y resultados que deben mantenerse."
+          ],
+          "correctIndex": 1,
+          "explanation": "Los casos de referencia permiten comprobar que el refactor conserva el comportamiento."
+        },
+        {
+          "id": "familias",
+          "question": "¿A qué familia pertenece Strategy, que permite intercambiar reglas para una misma tarea?",
+          "options": ["Creacionales.", "Estructurales.", "De comportamiento."],
+          "correctIndex": 2,
+          "explanation": "Strategy separa las variantes de un comportamiento para que el llamador pueda elegir una."
+        }
+      ]
+    },
+    {
+      "slug": "strategy",
+      "title": "Strategy · Tarifas de envío intercambiables",
+      "summary": "Separa las reglas de envío del cálculo común del total.",
+      "minutes": 20,
+      "chapter": "Fundamentos y primeros patrones",
+      "sourcePaths": ["clases/02-strategy/envios.ts"],
+      "objectives": [
+        "Pasar una política de envío como parámetro.",
+        "Agregar una tarifa y comprobar las modalidades anteriores."
+      ],
+      "steps": [
+        {
+          "id": "compara-el-calculo",
+          "title": "Extrae la regla que varía",
+          "body": [
+            "Compara ambas versiones. El cálculo común suma el subtotal y el costo de envío. Cada estrategia recibe el subtotal y devuelve el costo en centavos.",
+            "En TypeScript una función basta para representar la estrategia. La selección de la modalidad queda en el código que llama a totalPedido."
+          ],
+          "code": {
+            "file": "envios.ts",
+            "language": "typescript",
+            "after": "type TarifaEnvio = (subtotal: number) => number;\n\nconst retiro: TarifaEnvio = () => 0;\nconst estandar: TarifaEnvio = () => 500;\n\nfunction totalPedido(subtotal: number, tarifa: TarifaEnvio): number {\n  return subtotal + tarifa(subtotal);\n}\n\nconsole.log(totalPedido(2000, estandar));",
+            "before": "type Envio = \"retiro\" | \"estandar\";\n\nfunction totalPedido(subtotal: number, envio: Envio): number {\n  const costoEnvio = envio === \"retiro\" ? 0 : 500;\n  return subtotal + costoEnvio;\n}\n\nconsole.log(totalPedido(2000, \"estandar\"));",
+            "highlightLines": [1, 6, 7]
+          },
+          "expected": "Ambas versiones imprimen 2500 con la tarifa estándar."
+        },
+        {
+          "id": "agrega-una-tarifa",
+          "title": "Agrega una nueva política",
+          "body": [
+            "La tarifa promocional cuesta 500 centavos por debajo de 3000 y es gratuita desde 3000. Extiende el ejemplo anterior y prueba justo antes del umbral y en el umbral."
+          ],
+          "code": {
+            "file": "envios.ts",
+            "language": "typescript",
+            "after": "type TarifaEnvio = (subtotal: number) => number;\n\nconst retiro: TarifaEnvio = () => 0;\nconst estandar: TarifaEnvio = () => 500;\n\nfunction totalPedido(subtotal: number, tarifa: TarifaEnvio): number {\n  return subtotal + tarifa(subtotal);\n}\n\nconst promocional: TarifaEnvio = (subtotal) =>\n  subtotal >= 3000 ? 0 : 500;\n\nconsole.log(totalPedido(2999, promocional));\nconsole.log(totalPedido(3000, promocional));\nconsole.log(totalPedido(2000, retiro));",
+            "highlightLines": [10, 11]
+          },
+          "expected": "Imprime 3499, 3000 y 2000, en ese orden."
+        }
+      ],
+      "exercise": {
+        "prompt": "Agrega una tarifa exprés de 900 centavos. Comprueba un subtotal de 2000 con retiro, estándar y exprés.",
+        "hint": "Declara otra función del tipo TarifaEnvio junto a las existentes.",
+        "solution": "Define const expres: TarifaEnvio = () => 900. Invoca totalPedido con cada política. Los resultados deben ser 2000, 2500 y 2900."
+      },
+      "questions": [
+        {
+          "id": "parte-variable",
+          "question": "¿Qué representa la estrategia en este ejemplo?",
+          "options": [
+            "El pedido completo.",
+            "La regla que devuelve el costo de envío."
+          ],
+          "correctIndex": 1,
+          "explanation": "El cálculo del total se comparte. Cada estrategia aporta el costo de una modalidad."
+        },
+        {
+          "id": "nueva-modalidad",
+          "question": "¿Dónde agregas una nueva modalidad?",
+          "options": [
+            "En una nueva función de tarifa que usa el llamador.",
+            "En un nuevo condicional dentro de totalPedido."
+          ],
+          "correctIndex": 0,
+          "explanation": "El llamador elige la política. El total conserva la misma operación."
+        }
+      ]
+    },
+    {
+      "slug": "adapter",
+      "title": "Adapter · Traduce los datos de un proveedor",
+      "summary": "Aísla el formato del proveedor y conserva el contrato interno del pedido.",
+      "minutes": 20,
+      "chapter": "Fundamentos y primeros patrones",
+      "sourcePaths": ["clases/03-adapter/pedidos.ts"],
+      "objectives": [
+        "Convertir un formato externo al tipo que usa la aplicación.",
+        "Identificar dónde validar los datos que llegan de la red."
+      ],
+      "steps": [
+        {
+          "id": "contratos-distintos",
+          "title": "Haz explícita la traducción",
+          "body": [
+            "El proveedor entrega numero e importeCentavos. La aplicación usa id y totalCentavos. Al recibir el pedido, el adaptador traduce los campos y conserva la unidad monetaria.",
+            "El ejemplo parte de un objeto conocido. Cuando el dato llegue como JSON, valida su forma y sus valores en la frontera antes de tratarlo como PedidoProveedor."
+          ],
+          "code": {
+            "file": "pedidos.ts",
+            "language": "typescript",
+            "after": "type Pedido = { id: string; totalCentavos: number };\ntype PedidoProveedor = { numero: string; importeCentavos: number };\n\nfunction adaptarPedido(respuesta: PedidoProveedor): Pedido {\n  return {\n    id: respuesta.numero,\n    totalCentavos: respuesta.importeCentavos,\n  };\n}\n\nfunction resumirPedido(pedido: Pedido): string {\n  return `${pedido.id}: ${pedido.totalCentavos} centavos`;\n}\n\nconst respuesta = { numero: \"P-42\", importeCentavos: 2500 };\nconsole.log(resumirPedido(adaptarPedido(respuesta)));",
+            "before": "type Pedido = { id: string; totalCentavos: number };\n\nconst respuesta = { numero: \"P-42\", importeCentavos: 2500 };\n\nfunction resumirPedido(pedido: Pedido): string {\n  return `${pedido.id}: ${pedido.totalCentavos} centavos`;\n}\n\nconsole.log(resumirPedido({\n  id: respuesta.numero,\n  totalCentavos: respuesta.importeCentavos,\n}));",
+            "highlightLines": [4, 5, 6, 7]
+          },
+          "expected": "Ambas versiones imprimen P-42: 2500 centavos."
+        },
+        {
+          "id": "segundo-proveedor",
+          "title": "Integra otro formato",
+          "body": [
+            "Otro proveedor entrega folio y total. Su contrato especifica que total ya está en centavos. Agrega esta función al ejemplo y reutiliza el mismo resumen.",
+            "Comprueba los valores del resultado, además de los nombres de los campos. Un cambio de unidad puede producir un error aunque ambos tipos sean number."
+          ],
+          "code": {
+            "file": "pedidos.ts",
+            "language": "typescript",
+            "after": "type Pedido = { id: string; totalCentavos: number };\ntype PedidoExterno = { folio: string; total: number };\n\nfunction adaptarPedidoExterno(respuesta: PedidoExterno): Pedido {\n  return {\n    id: respuesta.folio,\n    totalCentavos: respuesta.total,\n  };\n}\n\nconsole.log(adaptarPedidoExterno({ folio: \"B-7\", total: 1800 }));",
+            "highlightLines": [6, 7]
+          },
+          "expected": "Imprime un pedido con id B-7 y totalCentavos igual a 1800."
+        }
+      ],
+      "exercise": {
+        "prompt": "Agrega un adaptador para un objeto con codigo y montoEnCentavos. Pasa el resultado a resumirPedido.",
+        "hint": "Mantén la firma de resumirPedido y devuelve un objeto Pedido desde el nuevo adaptador.",
+        "solution": "Devuelve { id: respuesta.codigo, totalCentavos: respuesta.montoEnCentavos }. Cuando codigo sea C-8 y montoEnCentavos sea 3200, el resumen debe imprimir C-8: 3200 centavos."
+      },
+      "questions": [
+        {
+          "id": "cambio-externo",
+          "question": "Si el proveedor cambia numero por folio, ¿dónde actualizas la traducción?",
+          "options": [
+            "En la función que resume el pedido.",
+            "En el adaptador del proveedor."
+          ],
+          "correctIndex": 1,
+          "explanation": "El adaptador conoce el contrato externo y sigue entregando el tipo Pedido."
+        },
+        {
+          "id": "dato-externo",
+          "question": "¿Cuándo validas un JSON recibido del proveedor?",
+          "options": [
+            "En la frontera, antes de confiar en el formato externo.",
+            "Después de mostrar el resumen."
+          ],
+          "correctIndex": 0,
+          "explanation": "Los tipos de TypeScript se comprueban al desarrollar. Validar el JSON detecta datos inesperados cuando se ejecuta la aplicación."
+        }
+      ]
+    }
+  ],
+  "roadmap": [
+    {
+      "title": "Factory Method",
+      "summary": "Delegar a una implementación especializada la creación de un objeto."
+    },
+    {
+      "title": "Observer",
+      "summary": "Notificar cambios de estado de un pedido a sus suscriptores."
+    }
+  ],
+  "repositoryUrl": "https://github.com/My-free-time/patrones-de-diseno"
+}
